@@ -478,7 +478,8 @@
 					"width": 400,
 					"height": 30,
 					"fontSize": 18,
-					"textAlign": "center"
+					"textAlign": "center",
+					"stroke": "#000000"
 				}
 			}
 		}
