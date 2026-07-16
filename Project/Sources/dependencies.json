@@ -1,0 +1,8 @@
+{
+	"dependencies": {
+		"FormElementTransition": {
+			"github": "mesopelagique/FormElementTransition",
+			"version": "latest"
+		}
+	}
+}
