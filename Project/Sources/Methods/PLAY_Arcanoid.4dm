@@ -1,3 +1,4 @@
+//%attributes = {"shared":true}
 // Open the game. Move the paddle with the mouse, click to serve.
 #DECLARE
 

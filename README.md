@@ -8,7 +8,9 @@ Built on [FormElementTransition](https://github.com/mesopelagique/FormElementTra
 
 ## Play
 
-Open the project — `On Startup` runs the `PLAY_GAME` method. Move the paddle with the **mouse**, **click** to serve. Clear the 40 bricks before you run out of your 3 lives.
+Open the project — `On Startup` runs the `PLAY_Arcanoid` method. Move the paddle with the **mouse** and **click** to serve, or play from the **keyboard**: ← → to slide, space to serve. **A** and **D** work too, and so do **Q** and **D** — AZERTY's Q sits where QWERTY's A does, so the same two comparisons cover both layouts. Clear the 40 bricks before you run out of your 3 lives.
+
+The two inputs cannot both be live: the paddle follows the mouse on every frame, so a key press would be undone before it was ever drawn. Pressing a key hands control to the keyboard, and the mouse takes it back only when it **moves** — not merely by resting somewhere over the form.
 
 ## Why it exists
 
@@ -46,6 +48,8 @@ The **paddle is moved directly** with `OBJECT SET COORDINATES` from the mouse �
 
 Serving is **polled** inside `tick()` rather than left to the form's `On Clicked`: the whole play area is covered by static objects, so a click there may never reach the form. The button state comes free with `MOUSE POSITION`, and the serve triggers on the press *edge* — otherwise holding the button would re-serve on every frame.
 
+The keyboard needs a decoy for the same family of reason: `On After Keystroke` only fires for an *enterable* object that currently **has the focus**. A board of static rectangles has nothing to focus, so the event never fires and the keys are dead — silently, with no error. Hence `InputZone`, a tiny borderless input bound to an empty `Form.keyboard`, focused on load.
+
 ## Form contract
 
 The `Arcanoid` form must:
@@ -78,33 +82,10 @@ The form is also the **source of truth for the layout**: bricks are discovered w
 |.**reset** () | Restores every brick, score and lives, and serves a new ball |
 |.**launch** () | Serves the ball, or restarts after a win / game over. Polled by `tick()` |
 |.**tick** () | Moves the paddle to the mouse and serves on a click. Call on `On Timer` |
+|.**moveBy** (*dx*) | Slides the paddle one step and hands control to the keyboard |
+|**.step** / **.useMouse**| Key step in pixels (default `26`), and which input is currently steering |
 
 Everything else is internal: `_nextLeg()` / `_onArrive()` drive the tween chain, `_rayBox()` is the ray vs axis-aligned box test (slab method, bricks inflated by the ball radius so the ball can be treated as a point).
-
-## Dependency
-
-The component is declared in [`Project/Sources/dependencies.json`](Project/Sources/dependencies.json):
-
-```json
-{
-	"dependencies": {
-		"FormElementTransition": {
-			"github": "mesopelagique/FormElementTransition",
-			"version": "latest"
-		}
-	}
-}
-```
-
-To work against a **local checkout** instead of the published release, drop an `environment4d.json` next to the package folder — it overrides the path declared above and is git-ignored:
-
-```json
-{
-	"dependencies": {
-		"FormElementTransition": "../FormElementTransition"
-	}
-}
-```
 
 ## Known quirk
 

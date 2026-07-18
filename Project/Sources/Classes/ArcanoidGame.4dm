@@ -43,6 +43,16 @@ property _epsilon : Real:=0.0001
 // on every frame the button is held down
 property _buttonWasDown : Boolean:=False
 
+/*
+Who is steering. The paddle follows the mouse on every frame, so a key press
+would be undone before it was ever drawn — the two inputs cannot both be live.
+Pressing a key hands control to the keyboard; the mouse takes it back only when
+it actually MOVES, not merely by sitting somewhere over the form.
+*/
+property useMouse : Boolean:=True
+property step : Real:=26          // how far one key press slides the paddle
+property _lastMouseX : Real:=-99999
+
 Class constructor($transition : cs.hero.ElementTransition)
 
 	This.transition:=$transition
@@ -130,18 +140,18 @@ Function tick()
 	var $y : Integer:=Round($mouseY; 0)
 	CONVERT COORDINATES($x; $y; XY Current window; XY Current form)
 
-	var $paddle:=cs.hero.ElementState.new("paddle")
-	var $half : Real:=$paddle.width/2
-	var $cx : Real:=$x
+	// The mouse only takes the paddle back when it has actually moved. Without this
+	// test a resting pointer would overwrite every key press on the next frame.
+	If (Abs($x-This._lastMouseX)>1)
 
-	$cx:=($cx<(This.field.left+$half)) ? (This.field.left+$half) : $cx
-	$cx:=($cx>(This.field.right-$half)) ? (This.field.right-$half) : $cx
+		This.useMouse:=True
+		This._lastMouseX:=$x
 
-	OBJECT SET COORDINATES(*; "paddle"; $cx-$half; $paddle.top; $cx+$half; $paddle.bottom)
+	End if
 
-	If (Not(This.launched))
+	If (This.useMouse)
 
-		This._placeBall($cx; $paddle.top-This.radius-1)
+		This._placePaddle($x)
 
 	End if
 
@@ -161,6 +171,42 @@ Function tick()
 	End if
 
 	This._buttonWasDown:=$down
+
+	// === === === === === === === === === === === === === === === === === === === === === === === === === ===
+/*
+Slide the paddle by one step. Called from On After Keystroke — left/right arrows,
+and A or Q for left, D for right, which covers QWERTY and AZERTY with the same
+two comparisons (AZERTY's Q sits where QWERTY's A does).
+
+The move is direct, not a tween: a paddle wants the position it was asked for,
+and key repeat would restart a tween every few tens of milliseconds so it would
+never travel the distance it was given.
+*/
+Function moveBy($dx : Real)
+
+	This.useMouse:=False
+
+	var $paddle:=cs.hero.ElementState.new("paddle")
+
+	This._placePaddle((($paddle.left+$paddle.right)/2)+$dx)
+
+	// === === === === === === === === === === === === === === === === === === === === === === === === === ===
+	// Centre the paddle on $cx, kept inside the field — and carry the unserved ball
+Function _placePaddle($cx : Real)
+
+	var $paddle:=cs.hero.ElementState.new("paddle")
+	var $half : Real:=$paddle.width/2
+
+	$cx:=($cx<(This.field.left+$half)) ? (This.field.left+$half) : $cx
+	$cx:=($cx>(This.field.right-$half)) ? (This.field.right-$half) : $cx
+
+	OBJECT SET COORDINATES(*; "paddle"; $cx-$half; $paddle.top; $cx+$half; $paddle.bottom)
+
+	If (Not(This.launched))
+
+		This._placeBall($cx; $paddle.top-This.radius-1)
+
+	End if
 
 	// MARK:- [The ball, as a chain of tweens]
 	// === === === === === === === === === === === === === === === === === === === === === === === === === ===
