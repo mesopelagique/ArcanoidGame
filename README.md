@@ -2,7 +2,7 @@
 
 **A brick breaker for 4D — whose ball is played by an animation engine, not a physics loop.**
 
-Built on [FormElementTransition](https://github.com/mesopelagique/FormElementTransition) (`cs.hero`), a shared element transition component.
+Built on [Hero](https://github.com/mesopelagique/Hero) (`cs.hero`), a shared element transition component.
 
 <p align="center"><img src="Project/Sources/Forms/Arcanoid/form.png" width="480" alt="The Arcanoid game form" /></p>
 

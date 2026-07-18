@@ -1,5 +1,5 @@
 /*
-ArcanoidGame — a brick breaker whose ball is played by the FormElementTransition
+ArcanoidGame — a brick breaker whose ball is played by the Hero
 component (cs.hero), a shared element transition engine.
 
 The trick: between two bounces, a ball travels in a straight line at a constant

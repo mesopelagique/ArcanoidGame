@@ -1,7 +1,7 @@
 {
 	"dependencies": {
-		"FormElementTransition": {
-			"github": "mesopelagique/FormElementTransition",
+		"Hero": {
+			"github": "mesopelagique/Hero",
 			"version": "latest"
 		}
 	}

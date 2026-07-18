@@ -11,11 +11,11 @@ jobs:
     steps:
       - name: ⬇️ Checkout
         uses: actions/checkout@v5
-      - name: Check out FormElementTransition
+      - name: Check out Hero
         uses: actions/checkout@v5
         with:
-          repository: mesopelagique/FormElementTransition
-          path: Components/FormElementTransition.4dbase
+          repository: mesopelagique/Hero
+          path: Components/Hero.4dbase
           ref: main
           fetch-depth: 0
       - name: BuildAndPackage
